@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RINA Recursive Level Visualizer - Randomize Attributes Corrected v74_2_2_2_2_2.1</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- v74_2 clean model: no cross-plane route memory; bridge paths render only on the plane where those bridges exist -->
+<!-- RINA Randomize Attributes Corrected v74_2_2_2_2_2_2_2_2.1 Fixed - click cubes before unboxing -->
+<!-- RINA Randomize Attributes Corrected v74_2_2_2_2_2_2_2_2.1 Fixed - fresh filename/cache-busting version -->
+    <div id="siteHelpToggles">
+        <button class="mini-action site-tour-toggle" id="userGuideBtn" type="button" data-tip="Open the full User Guide — the reference manual for every feature.">User Guide</button>
+        <button class="mini-action site-tour-toggle" id="tutorialsBtn" type="button" data-tip="Pick a hands-on, interactive tutorial for a specific panel or workflow.">Tutorials</button>
+        <button class="mini-action site-tour-toggle" id="startTourBtn" type="button" data-tip="Take a guided walkthrough of the main workflow.">Start Tour</button>
+    </div>
+    <section id="config-section">
+        <div class="hero-copy">
+            <div class="eyebrow">Recursive InterNetwork Architecture</div>
+            <h1>Understanding RINA</h1>
+            <p>Explore how RINA builds recursive Level layers from physical machines, processes, bridge processes, and virtual links. Configure a small topology, unbox it, split bridges, and inspect the details.</p>
+        </div>
+
+        <div id="ui-panel">
+            <h2>RINA CONFIGURATOR</h2>
+
+            <div class="config-grid">
+                <div class="form-group">
+                    <label for="nodeCount">Physical Nodes</label>
+                    <input type="number" id="nodeCount" value="5" min="2" max="150">
+                </div>
+
+                <div class="form-group">
+                    <label for="linkDensity">Wire Link Density</label>
+                    <input type="number" id="linkDensity" value="1" min="1" max="10">
+                </div>
+
+                <div class="form-group">
+                    <label for="topologySeed">Topology Seed</label>
+                    <div class="seed-row">
+                        <input type="number" id="topologySeed" value="1001" min="1" max="999999999">
+                        <button class="tiny-button seed-knob" id="randomSeedBtn" type="button" title="Re-roll the topology seed only">↻</button>
+                    </div>
+                </div>
+
+                <div class="form-group config-action">
+                    <label>&nbsp;</label>
+                    <div class="render-row">
+                        <button class="secondary-button" id="renderBtn">Render Topology</button>
+                    </div>
+                </div>
+
+            </div>
+
+                <div class="manager-stack">
+                <div class="manager-tabs" role="tablist" aria-label="Configuration panels">
+                    <button class="manager-tab" type="button" data-panel="attributeManager" aria-expanded="false">
+                        <span class="manager-tab-label">Attribute Management</span>
+                        <span class="manager-tab-count" id="managerCount-attributeManager" aria-hidden="true">0</span>
+                        <span class="manager-tab-chevron" aria-hidden="true"></span>
+                    </button>
+                    <button class="manager-tab" type="button" data-panel="linkCategoryManager" aria-expanded="false">
+                        <span class="manager-tab-label">Link SLA Categories</span>
+                        <span class="manager-tab-count" id="managerCount-linkCategoryManager" aria-hidden="true">0</span>
+                        <span class="manager-tab-chevron" aria-hidden="true"></span>
+                    </button>
+                    <button class="manager-tab" type="button" data-panel="appRequirementManager" aria-expanded="false">
+                        <span class="manager-tab-label">Application Requirements</span>
+                        <span class="manager-tab-count" id="managerCount-appRequirementManager" aria-hidden="true">0</span>
+                        <span class="manager-tab-chevron" aria-hidden="true"></span>
+                    </button>
+                    <button class="manager-tab" type="button" data-panel="profileManager" aria-expanded="false">
+                        <span class="manager-tab-label">Profile Management</span>
+                        <span class="manager-tab-count" id="managerCount-profileManager" aria-hidden="true">0</span>
+                        <span class="manager-tab-chevron" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div class="manager-bodies">
+                <section class="attribute-manager collapsed" id="attributeManager">
+                    <div class="attribute-header">
+                        <div>
+                            <h3>Attribute Management</h3>
+                            <p>Create persistent attribute definitions. These are saved locally and can later be attached to machines/nodes, processes, physical links, and virtual links. Application requirements are managed in their own panel below.</p>
+                        </div>
+                        <div class="attribute-actions">
+                            <button class="mini-action" id="resetAttributeDefaultsBtn" type="button">Reset Defaults</button>
+                            <button class="mini-action manager-collapse-btn" id="attributePanelToggleBtn" type="button" title="Collapse panel" aria-label="Collapse panel"><span class="manager-collapse-chevron" aria-hidden="true"></span></button>
+                        </div>
+                    </div>
+
+                    <div class="attribute-form">
+                        <div class="form-group">
+                            <label for="attributeScope">Scope</label>
+                            <select id="attributeScope">
+                                <option value="physicalNode">Machine / Node</option>
+                                <option value="physicalLink">Physical Link</option>
+                                <option value="higherPlaneNode">Process</option>
+                                <option value="virtualLink">Virtual Link</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="attributeName">Attribute Name</label>
+                            <input type="text" id="attributeName" placeholder="e.g., Bandwidth, Security Level">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="attributeType">Type</label>
+                            <select id="attributeType">
+                                <option value="number">Number</option>
+                                <option value="probability">Probability</option>
+                                <option value="percentage">Percentage</option>
+                                <option value="enum">Enum</option>
+                                <option value="boolean">Boolean</option>
+                                <option value="text">Text</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="attributeUnit">Unit / Values <span class="hint-icon" id="attributeUnitHint" title="Enum: separate the allowed values with a vertical bar | — e.g. low|medium|high" style="display:none;">i</span><span class="hint-icon" id="attributeCoresHint" title="Whole-number resource: if the unit is 'cores' (or the name contains 'core'/'compute'), values must be integers ≥ 1 — a process can't hold 0 of it. Use a plain unit like 'units' to allow 0 or decimal amounts." style="display:none;">i</span></label>
+                            <input type="text" id="attributeUnit" placeholder="e.g., Mbps, ms, low|medium|high">
+                            <select id="attributeUnitScale" style="display:none;">
+                                <option value="0-1">0–1</option>
+                                <option value="percentage">Percentage (%)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="attributeDefault">Default</label>
+                            <div id="attributeDefaultHost" class="typed-value-host"><input type="text" id="attributeDefault" placeholder="e.g., 100, high, 1e-9"></div>
+                        </div>
+
+                        <div class="form-group attribute-add-action">
+                            <label>&nbsp;</label>
+                            <button id="addAttributeBtn" type="button">Add<br>Attribute</button>
+                        </div>
+                    </div>
+
+                    <div id="attributeDerivationHost" class="derivation-host is-hidden"></div>
+                    <div id="attributeConstraintHost" class="derivation-host is-hidden"></div>
+
+                    <div id="attributeList" class="attribute-list"></div>
+                </section>
+
+                <section class="attribute-manager profile-manager collapsed" id="profileManager">
+                    <div class="attribute-header">
+                        <div>
+                            <h3>Profile Management</h3>
+                            <p>Create reusable preset profiles (e.g., High bandwidth / low latency link, Powerful machine). Each profile stores attribute values for one category, drawn from the current attribute definitions above.</p>
+                        </div>
+                        <div class="attribute-actions">
+                            <button class="mini-action" id="resetProfileDefaultsBtn" type="button">Reset Defaults</button>
+                            <button class="mini-action manager-collapse-btn" id="profilePanelToggleBtn" type="button" title="Collapse panel" aria-label="Collapse panel"><span class="manager-collapse-chevron" aria-hidden="true"></span></button>
+                        </div>
+                    </div>
+
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label for="profileScope">Category</label>
+                            <select id="profileScope"></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profileName">Profile Name</label>
+                            <input type="text" id="profileName" placeholder="e.g., High bandwidth / low latency">
+                        </div>
+
+                        <div class="form-group profile-add-action">
+                            <label>&nbsp;</label>
+                            <button id="addProfileBtn" type="button">Add Profile</button>
+                        </div>
+                    </div>
+
+                    <div id="profileValueInputs" class="profile-value-inputs"></div>
+
+                    <div id="profileList" class="attribute-list"></div>
+                </section>
+
+                <section class="attribute-manager link-category-manager collapsed" id="linkCategoryManager">
+                    <div class="attribute-header">
+                        <div>
+                            <h3>Link SLA Categories</h3>
+                            <p>Define SLA categories for virtual / Application-Level links. Each category bands one derived metric (e.g., Throughput from Effective Bandwidth) so every link can be classified and checked pass/fail against a target band. These are checks, not profiles.</p>
+                        </div>
+                        <div class="attribute-actions">
+                            <button class="mini-action" id="resetLinkCategoryDefaultsBtn" type="button">Reset Defaults</button>
+                            <button class="mini-action manager-collapse-btn" id="linkCategoryPanelToggleBtn" type="button" title="Collapse panel" aria-label="Collapse panel"><span class="manager-collapse-chevron" aria-hidden="true"></span></button>
+                        </div>
+                    </div>
+
+                    <div class="profile-form link-category-form">
+                        <div class="form-group">
+                            <label for="linkCategoryName">Category Name</label>
+                            <input type="text" id="linkCategoryName" placeholder="e.g., Throughput, Latency, Integrity">
+                        </div>
+                        <div class="form-group">
+                            <label for="linkCategoryAttribute">Metric (virtual-link attribute)</label>
+                            <select id="linkCategoryAttribute"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="linkCategoryDirection">Direction</label>
+                            <select id="linkCategoryDirection">
+                                <option value="higher">Higher is better</option>
+                                <option value="lower">Lower is better</option>
+                            </select>
+                        </div>
+                        <div class="form-group profile-add-action">
+                            <label>&nbsp;</label>
+                            <button id="addLinkCategoryBtn" type="button">Add Category</button>
+                        </div>
+                    </div>
+
+                    <div id="linkCategoryList" class="attribute-list"></div>
+                </section>
+
+                <section class="attribute-manager app-requirement-manager collapsed" id="appRequirementManager">
+                    <div class="attribute-header">
+                        <div>
+                            <h3>Application Requirements</h3>
+                            <p>Define what an application communication demands from the network (e.g., minimum bandwidth, maximum latency). Each requirement is compared against a virtual-link metric on the plane directly below the Application Level, using the chosen direction. Edit, add, or delete requirements and their comparison mapping freely.</p>
+                        </div>
+                        <div class="attribute-actions">
+                            <button class="mini-action" id="resetAppRequirementDefaultsBtn" type="button">Reset Defaults</button>
+                            <button class="mini-action manager-collapse-btn" id="appRequirementPanelToggleBtn" type="button" title="Collapse panel" aria-label="Collapse panel"><span class="manager-collapse-chevron" aria-hidden="true"></span></button>
+                        </div>
+                    </div>
+
+                    <div class="profile-form app-requirement-form">
+                        <div class="form-group">
+                            <label for="appRequirementName">Requirement Name</label>
+                            <input type="text" id="appRequirementName" placeholder="e.g., Minimum Bandwidth">
+                        </div>
+                        <div class="form-group">
+                            <label for="appRequirementType">Type</label>
+                            <select id="appRequirementType">
+                                <option value="number">Number</option>
+                                <option value="probability">Probability</option>
+                                <option value="percentage">Percentage</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="appRequirementUnit">Unit</label>
+                            <input type="text" id="appRequirementUnit" placeholder="e.g., Mbps, ms">
+                            <select id="appRequirementUnitScale" style="display:none;">
+                                <option value="0-1">0–1</option>
+                                <option value="percentage">Percentage (%)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="appRequirementDefault">Default Value</label>
+                            <input type="text" id="appRequirementDefault" placeholder="e.g., 50">
+                        </div>
+                        <div class="form-group">
+                            <label for="appRequirementMetric">Compare Against</label>
+                            <select id="appRequirementMetric"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="appRequirementDirection">Direction</label>
+                            <select id="appRequirementDirection">
+                                <option value="atLeast">At least (link ≥ requirement)</option>
+                                <option value="atMost">At most (link ≤ requirement)</option>
+                            </select>
+                        </div>
+                        <div class="form-group profile-add-action">
+                            <label>&nbsp;</label>
+                            <button id="addAppRequirementBtn" type="button">Add Requirement</button>
+                        </div>
+                    </div>
+
+                    <div id="appRequirementList" class="attribute-list"></div>
+                </section>
+                </div>
+                </div>
+
+
+            <div class="preset-manager" aria-label="Saved render configurations">
+                <div class="save-panel-header">
+                    <div class="save-panel-kicker">
+                        <div class="section-title">Saved Render Configurations</div>
+                        <p>Save the current values as a reusable render, or select an existing one and use the highlighted load button below.</p>
+                    </div>
+                    <div class="load-reminder"><strong>Tip:</strong> To restore a saved render, use <strong>Load Saved Config & Render</strong> here — not the main render button above.</div>
+                </div>
+                <div class="preset-grid">
+                    <div class="form-group">
+                        <label for="configName">Save Current Render As</label>
+                        <input type="text" id="configName" placeholder="Auto name updates with node/plane/density/seed">
+                    </div>
+                    <div class="form-group">
+                        <label for="savedConfigsSelect">Load Saved Configuration</label>
+                        <select id="savedConfigsSelect">
+                            <option value="">No saved configurations yet</option>
+                        </select>
+                    </div>
+                    <div class="preset-actions">
+                        <button class="secondary-button" id="loadConfigBtn" type="button">Load Saved Config & Render</button>
+                        <button class="secondary-button" id="saveConfigBtn" type="button">Save as New</button>
+                        <button class="secondary-button danger-button" id="deleteConfigBtn" type="button">Delete</button>
+                    </div>
+                    <button class="secondary-button" id="exportConfigsBtn" type="button">Export JSON</button>
+                    <button class="secondary-button" id="importConfigsBtn" type="button">Import JSON</button>
+                    <input class="import-file" id="importConfigsFile" type="file" accept="application/json,.json">
+                </div>
+                <div class="preset-status" id="configStatus">Saved configurations are stored in this browser. The seed preserves the exact rendered topology layout.</div>
+            </div>
+        </div>
+
+        <div class="scroll-hint">
+            <span>Tip: keep this top area for configuration; use the lower section only for 3D exploration.</span>
+            <a href="#visualization-section">Jump to 3D visualization ↓</a>
+        </div>
+    </section>
+
+    <section id="visualization-section">
+        <div id="visualization-header">
+            <h3>3D Recursive Level Visualization</h3>
+            <p>Drag to orbit. Scroll normally to move the page. Hold <strong>Alt/Option</strong> or <strong>Shift</strong> while scrolling over the 3D view to zoom in/out.</p>
+        </div>
+                <div id="visualization-overlay">
+            <button id="vizBurger" class="mini-action viz-burger" type="button" aria-label="Visualization controls" aria-expanded="false" aria-haspopup="true" title="Controls">☰</button>
+            <div id="visualization-controls">
+                <button class="mini-action" id="panModeBtn" type="button">Pan Mode</button>
+                <select id="viewLockSelect" class="mini-action view-select" aria-label="Camera view lock" title="Lock the camera to a plane view (pan, zoom and Move Nodes still work)">
+                    <option value="free">Free Orbit</option>
+                    <option value="xz">Lock X–Z (Top)</option>
+                    <option value="xy">Lock X–Y (Front)</option>
+                    <option value="yz">Lock Y–Z (Side)</option>
+                </select>
+                <button class="mini-action zoom-action" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
+                <button class="mini-action zoom-action" id="zoomOutBtn" type="button" aria-label="Zoom out">-</button>
+                <button class="mini-action" id="resetViewBtn" type="button">Reset View</button>
+                <button id="exportImageBtn" class="mini-action" type="button" title="Save the current visualization as an image">⤓ Save image</button>
+            </div>
+            <button id="controlsTab" class="controls-tab" type="button" title="Hide the control panels" aria-expanded="true"><span class="controls-tab-label">Hide Control Panels</span><span class="controls-tab-chevron" aria-hidden="true">‹</span></button>
+            <div id="visualization-panel-stack">
+            <div id="playground-panel" class="viz-group viz-collapsed">
+                <button class="viz-group-header" type="button" aria-expanded="false" title="Expand Playground panel">
+                    <span class="viz-group-title">Playground</span>
+                    <span class="viz-group-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="viz-group-body">
+                <div id="level-model-controls">
+                    <div class="level-lock-row">
+                        <button id="lockPhysicalBtn" class="mini-action" type="button">Lock Physical Plane</button>
+                        <button id="clearTopologyBtn" class="mini-action danger" type="button" title="Remove every node and link so you can build a new topology from scratch (Add Node / Add Link). Hidden once the physical plane is locked.">Clear Topology</button>
+                        <button id="lockLevelBtn" class="mini-action" type="button" style="display:none;" title="Lock the current editable level and generate the next level (bridges contract; ports & apps carry up).">Lock Level → Next</button>
+                        <button id="closeRecursionBtn" class="mini-action" type="button" style="display:none;" title="Close the recursion: auto-combine leftovers, then build the final top level of application endpoints.">Close Recursion</button>
+                        <button id="focusLevelBtn" class="mini-action" type="button" style="display:none;" title="Recenter and frame the camera on the current (editable) level.">Focus current level</button>
+                    </div>
+                    <div id="lockPlaneMsg" class="unbox-init-msg pg-warn-msg" style="display:none;"></div>
+                    <div id="level-edit-older" class="level-lock-row" style="display:none;" title="Go back and edit an already-locked level. This DISCARDS all higher levels and re-opens the chosen level for editing; re-lock to rebuild upward.">
+                        <span class="level-reedit-label">Re-edit a locked level:</span>
+                        <select id="editLevelSelect" class="mini-action view-select"></select>
+                        <button id="editLevelBtn" class="mini-action danger" type="button">Edit level</button>
+                    </div>
+                    <div id="level-edit-controls" style="display:none;">
+                        <div class="level-sep" aria-hidden="true"></div>
+                        <div id="levelHaloDimRow" class="level-halo-dim-row" title="Dim Locked: dim all levels except the current (top) one. Halo opacity: opacity of the selection halo around selected processes.">
+                            <button id="levelDimLockedToggle" class="pill-toggle-btn" type="button" aria-pressed="false" title="Dim all levels except the current (top) one — opens View Controls and locks the lower levels' dim checkboxes. Auto-disabled when the Playground is closed."><span class="toggle-checkmark" aria-hidden="true"></span><span>Dim Locked Levels</span></button>
+                            <span class="level-halo-dim-label">Halo</span>
+                            <input type="range" id="levelHaloOpacitySlider" min="0" max="1" step="0.05" value="0.28">
+                            <span id="levelHaloValue">0.28</span>
+                        </div>
+                        <div class="level-sep" aria-hidden="true"></div>
+                        <div class="pg-group-caption">Mark Process</div>
+                        <div id="level-mark-tools" class="playground-tools" title="Edit the top (editable) level: mark application endpoints, or combine same-machine processes into a bridge. Unmarked processes are ingress/egress ports by default.">
+                            <button class="pg-tool" data-leveltool="app" type="button">Application</button>
+                            <button class="pg-tool" data-leveltool="bridge" type="button">Select Bridge</button>
+                            <button class="pg-tool" id="combineBridgeBtn" type="button" disabled>Combine → Bridge</button>
+                            <button class="pg-tool" data-leveltool="clear" type="button">Clear marks</button>
+                        </div>
+                        <div id="bridgeMarkMsg" class="unbox-init-msg pg-warn-msg" style="display:none;"></div>
+                    </div>
+                </div>
+                <div class="level-sep" aria-hidden="true"></div>
+                <div class="pg-group-caption">Modify Topology</div>
+                <div class="playground-tools" id="modify-topology-tools">
+                    <button class="pg-tool" data-mode="move" type="button">Move Nodes</button>
+                    <button class="pg-tool" data-mode="addNode" type="button">Add Node</button>
+                    <button class="pg-tool danger" data-mode="deleteNode" type="button">Delete Node</button>
+                    <button class="pg-tool" data-mode="addLink" type="button">Add Link</button>
+                    <button class="pg-tool danger" data-mode="deleteLink" type="button">Delete Link</button>
+                </div>
+                <div id="playgroundHint">Edit the Wire: add / move / delete nodes and links, then Lock Physical Plane to build levels.</div>
+                </div>
+            </div>
+            <div id="animation-panel" class="viz-group">
+                <button class="viz-group-header" type="button" aria-expanded="true" title="Collapse unboxing panel">
+                    <span class="viz-group-title">Unboxing</span>
+                    <span class="viz-group-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="viz-group-body">
+                    <div class="unbox-build-fields" title="Auto-build the level model from the seeds. Bridge Seed drives which nodes become bridges + the application picks; Bridge Density k sets bridges/level = floor(eligible machines / k); App Endpoints is a lower bound (≥2).">
+                        <label class="unbox-build-field" title="Seed for auto bridge + application selection. Defaults to the topology seed; re-roll to change which nodes auto mode picks.">
+                            <span>Bridge Seed</span>
+                            <span class="seed-row">
+                                <input type="number" id="bridgeSeed" value="1001" min="1" max="999999999">
+                                <button class="tiny-button seed-knob" id="randomBridgeSeedBtn" type="button" title="Re-roll the bridge seed only">↻</button>
+                            </span>
+                        </label>
+                        <label class="unbox-build-field" title="Bridge density k. Bridges per level = ceil(eligible machines / k); larger k = fewer bridges, deeper recursion."><span>Bridge Density</span><input type="number" id="autoBridgeDensity" min="1" max="20" step="1"></label>
+                        <label class="unbox-build-field" title="Lower bound on application endpoints (≥2); strays may add more."><span>App Endpoints</span><input type="number" id="autoAppCount" min="2" step="1"></label>
+                    </div>
+                    <div class="unbox-actions"><button class="mini-action mini-primary unbox-init-btn" id="initializeBtn" type="button" title="Randomize bridges, application endpoints and resources from the seeds, then build + close the recursion (left collapsed). Click Unbox to reveal."><span>Initialize</span><span>Architecture</span></button><button class="mini-action mini-primary" id="unboxBtn" type="button">Unbox the RINA</button><button class="mini-action" id="moveNodesBtn" type="button" title="Move Nodes: drag a machine to reposition it (and its whole level stack). Works on the auto topology without entering the Playground." disabled>Move Nodes</button></div>
+                    <div class="unbox-reveal-row"><button class="mini-action unbox-thin-btn" id="collapseArchBtn" type="button" title="Collapse the architecture onto the Wire instantly (no animation). Initialize the architecture first." disabled>Collapse</button><button class="mini-action unbox-thin-btn" id="expandArchBtn" type="button" title="Expand the architecture instantly (no animation). Initialize the architecture first." disabled>Expand</button></div>
+                    <div class="animation-slider-wrap">
+                        <label for="unboxSlider">Unboxing Progress</label>
+                        <input type="range" id="unboxSlider" min="0" max="100" value="0" step="1">
+                        <div class="animation-meta">
+                            <span id="animationStageLabel"><strong>Boxed machine view</strong> · Wire only</span>
+                            <span id="animationPercent">0%</span>
+                        </div>
+                    </div>
+                    <div id="unboxInitMsg" class="unbox-init-msg" style="display:none;"></div>
+                </div>
+            </div>
+            <div id="inspect-panel" class="viz-group viz-collapsed">
+                <button class="viz-group-header" type="button" aria-expanded="false" title="Expand inspect and edit panel">
+                    <span class="viz-group-title">Inspect &amp; Edit</span>
+                    <span class="viz-group-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="viz-group-body">
+                    <div class="viz-actions"><button class="mini-action" id="detailsModeBtn" type="button" disabled>Show Details</button><button class="mini-action" id="editAttributesBtn" type="button" disabled>Edit</button><button class="mini-action" id="bulkEditBtn" type="button" disabled title="Open the Playground or finish unboxing first">Bulk Edit</button><button class="mini-action" id="capacityInspectorBtn" type="button" disabled title="Open the Playground or finish unboxing first">Resource Inspector</button></div>
+                </div>
+            </div>
+            <div id="application-level-panel" class="viz-group viz-collapsed">
+                <button class="viz-group-header" type="button" aria-expanded="false" title="Expand Application Level panel">
+                    <span class="viz-group-title">Application Level</span>
+                    <span class="viz-group-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="viz-group-body">
+                    <div class="app-level-body">
+                        <div class="app-level-row">
+                            <button class="mini-action" id="appCommSelectBtn" type="button" disabled>Enable SRC/DST selection</button>
+                        </div>
+                        <div class="app-level-readout" id="appCommReadout">Enable SRC/DST selection, then click a source and a destination machine on the Application Plane.</div>
+                        <div class="app-level-row">
+                            <button class="mini-action" id="appCommExportBtn" type="button" disabled title="Send the kept underlying links of this communication to the Slicing panel.">Export to Slice</button>
+                            <button class="mini-action" id="appCommClearBtn" type="button" disabled>Clear</button>
+                        </div>
+                        <div id="appCommMsg" class="unbox-init-msg pg-warn-msg" style="display:none;"></div>
+                        <div class="app-level-settings">
+                            <div class="app-level-color-grid">
+                                <label class="app-level-color"><span>Source</span><input type="color" id="appCommSourceColor" value="#22d3ee"></label>
+                                <label class="app-level-color"><span>Destination</span><input type="color" id="appCommDestColor" value="#f472b6"></label>
+                            </div>
+                            <label class="app-level-label-size"><span>Label size</span><input type="range" id="appCommLabelSize" min="60" max="220" step="5" value="120"><strong id="appCommLabelSizeValue">120%</strong></label>
+                        </div>
+                        <div class="app-level-section-title">Requirements for this communication</div>
+                        <div class="app-level-requirements" id="appCommRequirementInputs"></div>
+                        <div class="app-level-result" id="appCommResult"></div>
+                        <div class="app-level-section-title" id="appCommLinkListTitle">Underlying links compared</div>
+                        <div class="app-link-list" id="appCommLinkList"></div>
+                        <div class="app-link-detail" id="appCommLinkDetail" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="slicing-panel" class="viz-group viz-collapsed">
+                <button class="viz-group-header" type="button" aria-expanded="false" title="Expand Slicing panel">
+                    <span class="viz-group-title">Slicing</span>
+                    <span class="viz-group-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="viz-group-body">
+                    <div class="slicing-body">
+                        <div class="slicing-row">
+                            <button class="mini-action" id="sliceSelectBtn" type="button">Select links</button>
+                            <button class="mini-action" id="sliceClearBtn" type="button" disabled>Clear</button>
+                        </div>
+                        <div class="slice-dim-row" id="sliceDimRow"><span>Dim others</span><input type="range" id="sliceContextOpacity" min="0" max="1" step="0.05" value="0.2"><strong id="sliceContextOpacityVal">20%</strong><label class="pill-toggle" title="Show the entire physical (Wire) network — machines + physical links — at full opacity, never dimmed or hidden while slicing or extracted"><input type="checkbox" id="sliceShowPhysical"><span class="toggle-checkmark" aria-hidden="true"></span><span>Physical</span></label></div>
+                        <div class="slicing-hint" id="sliceHint" style="display:none;"></div>
+                        <div class="slice-import-controls" id="sliceImportControls" style="display:none;">
+                            <div class="slicing-separator"></div>
+                            <div class="slice-import-head" id="sliceImportHead"></div>
+                            <div class="slice-import-toggles">
+                                <label class="pill-toggle" title="Show the passing links"><input type="checkbox" id="sliceShowPassing" checked><span class="toggle-checkmark" aria-hidden="true"></span><span>Passing</span></label>
+                                <label class="pill-toggle" title="Show the failing links"><input type="checkbox" id="sliceShowFailing" checked><span class="toggle-checkmark" aria-hidden="true"></span><span>Failing</span></label>
+                                <label class="pill-toggle" title="Also show the application-requirement pass/fail chips in a link's detail"><input type="checkbox" id="sliceShowReqChips" checked><span class="toggle-checkmark" aria-hidden="true"></span><span>App reqs</span></label>
+                            </div>
+                        </div>
+                        <div class="slicing-count" id="sliceCount">No links selected.</div>
+                        <div class="slicing-list" id="sliceList"></div>
+                        <div class="app-link-detail slice-link-detail" id="sliceLinkDetail" style="display:none;"></div>
+                        <div class="slicing-summary" id="sliceSummary"></div>
+                        <div class="slicing-row" id="sliceExtractRow">
+                            <button class="mini-action" id="sliceExtractBtn" type="button" disabled>Extract Slice</button>
+                            <button class="mini-action" id="sliceSaveOnlyBtn" type="button" disabled title="Download just the extracted slice as a standalone JSON you can load on its own (Import)">Save Slice</button>
+                        </div>
+                        <div class="slice-badge-section" id="sliceBadgeRow" title="The draggable “Viewing a slice” badge — available while a slice is extracted">
+                            <div class="slicing-separator"></div>
+                            <div class="slice-badge-label">Badge</div>
+                            <div class="slice-badge-row">
+                                <label class="pill-toggle" title="Show or hide the draggable “Viewing a slice” badge in the scene (available while a slice is extracted)"><input type="checkbox" id="sliceBadgeShow"><span class="toggle-checkmark" aria-hidden="true"></span><span>Show</span></label>
+                                <input type="color" id="sliceBadgeColor" value="#00f5d4" title="Badge color">
+                                <input type="range" id="sliceBadgeSize" min="0.4" max="3" step="0.1" value="1" title="Badge size">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="view-controls-panel" class="viz-group viz-collapsed">
+                <button class="viz-group-header" type="button" aria-expanded="false" title="Expand View Controls panel">
+                    <span class="viz-group-title">View Controls</span>
+                    <span class="viz-group-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="viz-group-body">
+                    <label id="levelGapRow" class="playground-recursion-row" title="Spacing between split processes on the same machine.">
+                        <span>Process gap</span>
+                        <input type="range" id="levelGapSlider" min="0" max="4" step="0.1" value="1.3">
+                        <span id="levelGapValue">1.3</span>
+                    </label>
+                    <label id="levelSpacingRow" class="playground-recursion-row" title="Vertical spacing between levels (0 = flat stack on the Wire).">
+                        <span>Level spacing</span>
+                        <input type="range" id="levelSpacingSlider" min="0" max="30" step="1" value="16">
+                        <span id="levelSpacingValue">16</span>
+                    </label>
+                    <label class="unbox-spread-field" title="3D fan for overlapping multipath bridge paths — separates parallel routes on virtual AND physical links when Expand is on. 0% = flat.">
+                        <span class="unbox-spread-label">Path spread <strong id="pathSpreadValue">100%</strong></span>
+                        <input type="range" id="pathSpreadSlider" min="0" max="500" value="100" step="5">
+                    </label>
+                    <div class="unbox-path-settings unbox-line-styles" title="Line style for the virtual (level) links and the vertical risers/struts. Choose Remove to hide them entirely. Physical Wire cables are always solid.">
+                        <label class="unbox-path-field"><span>Virtual link line</span><select id="levelLinkStyleSelect" class="view-select"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="none">Remove</option></select></label>
+                        <label class="unbox-path-field"><span>Strut line</span><select id="levelStrutStyleSelect" class="view-select"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="none">Remove</option></select></label>
+                    </div>
+                    <div class="speed-control-row" title="Animation speed for the unbox reveal AND the level rise.">
+                        <label for="unboxSpeedSlider">Animation speed</label>
+                        <input type="range" id="unboxSpeedSlider" min="25" max="500" value="200" step="5">
+                        <strong id="unboxSpeedValue">2.00×</strong>
+                    </div>
+                    <div class="level-sep" aria-hidden="true"></div>
+                    <div class="unbox-path-settings" title="Path caps. Max paths / pair (K) and Max lanes / link (N) are DISPLAY caps — they re-draw live. Max routes / level is a BUILD cap (how many virtual links each level may create) — it takes effect on the next Lock Level / Initialize.">
+                        <label class="unbox-path-field" title="Display cap: max routes kept per pair (live)."><span>Max paths<br>/ pair</span><input type="number" id="maxPathsPerPair" value="6" min="1" max="64"></label>
+                        <label class="unbox-path-field" title="Display cap: max lanes drawn per link (live)."><span>Max lanes<br>/ link</span><input type="number" id="maxLanesPerLink" value="18" min="1" max="64"></label>
+                        <label class="unbox-path-field" title="Build cap: max virtual links each level may create. Applies on the next Lock Level / Initialize (not live)."><span>Max routes<br>/ level</span><input type="number" id="maxRoutesPerLevel" value="64" min="8" max="256"></label>
+                    </div>
+                    <div id="routeCapRebuildNote" class="route-cap-note" style="display:none;">⚠ Rebuild (Lock Level / Initialize) to apply the new <strong>Max routes / level</strong>.</div>
+                    <div id="levelExpandRow" class="level-visibility" title="Show the underlying physical paths each link represents (parallel links / multiplicity), capped by K and N. Works in the Playground and the unboxed view.">
+                        <div class="level-dim-head">
+                            <span class="level-visibility-title">Show Possible Paths</span>
+                            <button id="levelExpandToggle" class="level-dim-toggle" type="button" aria-pressed="false" title="Show the underlying multipath fan for each link.">Off</button>
+                        </div>
+                        <div class="level-sep" aria-hidden="true"></div>
+                        <div id="levelExpandOpts" style="display:none;">
+                            <span class="level-visibility-title">Show on levels</span>
+                            <div id="levelExpandList" class="level-visibility-list"></div>
+                        </div>
+                    </div>
+                    <div id="levelVisibilityRow" class="level-visibility" title="Check a level (or the Wire) to fade it in the 3D view. Works in the Playground and the unboxed view.">
+                        <div class="level-dim-head">
+                            <span class="level-visibility-title">Dim Levels</span>
+                        </div>
+                        <label id="levelDimOpacityRow" class="playground-recursion-row" title="Opacity of dimmed levels. 0 = fully hidden, 1 = no fading.">
+                            <span>Dim opacity</span>
+                            <input type="range" id="levelDimOpacitySlider" min="0" max="1" step="0.05" value="0.35">
+                            <span id="levelDimOpacityValue">0.35</span>
+                        </label>
+                        <div id="levelVisibilityList" class="level-visibility-list"></div>
+                    </div>
+                    <div class="level-sep" aria-hidden="true"></div>
+                    <div id="levelGridRow" class="level-visibility" title="Show a reference grid plane at the Wire and/or each level. Pick which bands show a grid; the opacity slider controls all of them.">
+                        <div class="level-dim-head">
+                            <span class="level-visibility-title">Grid planes</span>
+                        </div>
+                        <label id="levelGridOpacityRow" class="playground-recursion-row" title="Opacity of the grid planes.">
+                            <span>Grid opacity</span>
+                            <input type="range" id="levelGridOpacitySlider" min="0" max="1" step="0.02" value="0.14">
+                            <span id="levelGridOpacityValue">0.14</span>
+                        </label>
+                        <div id="levelGridList" class="level-visibility-list"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="attribute-view-panel" class="viz-group viz-collapsed">
+                <button class="viz-group-header" type="button" aria-expanded="false" title="Expand Overlays panel">
+                    <span class="viz-group-title">Overlays</span>
+                    <span class="viz-group-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="viz-group-body">
+                    <div class="attribute-view-hint" style="color:rgba(255,255,255,.55);font-size:.72rem;margin-bottom:6px">Link &amp; Process overlays work anytime (incl. before unboxing). SLA overlays need full unboxing.</div>
+                    <div class="attribute-view-layout">
+                    <div class="attribute-view-section">
+                        <div class="attribute-view-section-title">Link Views</div>
+                        <div class="attribute-view-options compact" id="linkViewChecks"></div>
+                        <div class="attribute-view-options compact" id="linkBadgeChecks">
+                            <label title="Show each link's endpoint machines (N0–N3). On expanded lanes only; when Expand is off the ×count badge is shown instead."><input type="checkbox" class="badge-view-check" value="linkName"> Link name</label>
+                            <label title="Show the route count (×N) on clubbed links — only when Show Possible Paths is OFF."><input type="checkbox" class="badge-view-check" value="pathCount"> ×count</label>
+                        </div>
+                    </div>
+                    <div class="attribute-view-section">
+                        <div class="attribute-view-section-title">Process/Machine Views</div>
+                        <div class="attribute-view-options compact" id="processViewChecks"></div>
+                        <div class="attribute-view-options compact">
+                            <label title="Show machine names (Node N) by the nodes, in the physical-link color."><input type="checkbox" class="badge-view-check" value="machineName"> Machine name</label>
+                        </div>
+                    </div>
+                    <div class="attribute-view-section">
+                        <div class="attribute-view-section-title">Level Badges</div>
+                        <div class="attribute-view-options compact">
+                            <label title="Show the level name (Level N) at the left of each band, in the level color."><input type="checkbox" class="badge-view-check" value="levelName"> Level name</label>
+                        </div>
+                    </div>
+                    <div class="attribute-view-section">
+                        <div class="attribute-view-section-title">SLA Categories (pass/fail badges)</div>
+                        <div class="attribute-view-options compact" id="slaCategoryChecks"></div>
+                    </div>
+                    <div class="attribute-view-section label-section">
+                        <div class="attribute-view-section-title">Controls</div>
+                        <div class="attribute-label-size-control">
+                            <span>Label size</span>
+                            <input id="attributeLabelSizeSlider" type="range" min="80" max="200" value="125">
+                            <strong id="attributeLabelSizeValue">125%</strong>
+                        </div>
+                        <div class="attribute-label-size-control">
+                            <span>Ribbon thickness</span>
+                            <input id="ribbonThicknessSlider" type="range" min="60" max="250" value="120">
+                            <strong id="ribbonThicknessValue">120%</strong>
+                        </div>
+                        <div class="attribute-label-size-control">
+                            <span>Ribbon opacity</span>
+                            <input id="ribbonOpacitySlider" type="range" min="30" max="100" value="85">
+                            <strong id="ribbonOpacityValue">85%</strong>
+                        </div>
+                        <div class="attribute-label-size-control" title="Process halo size. The smallest value in a category hugs the process sphere; larger values grow relative to it, and this slider controls how much larger they get (useful for very varied processes, e.g. 3000 GB vs 4 GB).">
+                            <span>Process halo size</span>
+                            <input id="processHaloSlider" type="range" min="30" max="500" value="100">
+                            <strong id="processHaloValue">100%</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="attribute-view-scale">Ribbon thickness / halo size shows relative value · click a legend swatch to recolor</div>
+                <div class="attribute-view-legend" id="attributeViewLegend"></div>
+                </div>
+            </div>
+            <div id="plane-color-panel" class="viz-group viz-collapsed">
+                <button class="viz-group-header" type="button" aria-expanded="false" title="Expand Colors panel">
+                    <span class="viz-group-title">Colors</span>
+                    <span class="viz-group-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="viz-group-body">
+                    <div class="plane-color-extra-row">
+                        <label class="plane-color-row plane-color-row-wide selection-color-row" style="--plane-color:#ff48c4;--plane-glow:#ff48c455;" title="Highlight color used when selecting objects in Show Details, Edit, Bulk Edit, and Slicing.">
+                            <span class="plane-color-name">Selection Highlight</span>
+                            <span class="color-code" id="selectionColorCode">#ff48c4</span>
+                            <input type="color" id="selectionColor" value="#ff48c4" aria-label="Selection highlight color">
+                        </label>
+                        <label class="plane-color-row plane-color-row-wide bridge-color-row" style="--plane-color:#ffb703;--plane-glow:#ffb70355;">
+                            <span class="plane-color-name">Bridging Process</span>
+                            <span class="color-code" id="bridgeColorCode">#ffb703</span>
+                            <input type="color" id="bridgeColor" value="#ffb703" aria-label="Bridging process color">
+                        </label>
+                        <label class="plane-color-row plane-color-row-wide app-level-color-row" style="--plane-color:#ffffff;--plane-glow:#ffffff55;" title="Color of the machine nodes on the Application Plane (shown when the Application Level panel is open).">
+                            <span class="plane-color-name">Application Plane</span>
+                            <span class="color-code" id="appLevelColorCode">#ffffff</span>
+                            <input type="color" id="appLevelColor" value="#ffffff" aria-label="Application Plane color">
+                        </label>
+                        <label class="plane-color-row plane-color-row-wide auto-endpoint-color-row" style="--plane-color:#9aa7b5;--plane-glow:#9aa7b555;" title="Color of auto-classified application endpoints — the stray/never-bridged survivors finalized on the App Level and on any lower Level where they terminate.">
+                            <span class="plane-color-name">Auto-selected Endpoint</span>
+                            <span class="color-code" id="autoEndpointColorCode">#9aa7b5</span>
+                            <input type="color" id="autoEndpointColor" value="#9aa7b5" aria-label="Auto-selected endpoint color">
+                        </label>
+                    </div>
+                    <div id="plane-color-list" class="plane-color-list"></div>
+                </div>
+            </div>
+            </div>
+        </div>
+        <div class="scroll-note">Normal scroll = page scroll · Alt/Option or Shift + scroll = zoom toward pointer · Pan Mode = drag to move the scene</div>
+
+        <div id="scene-container"></div>
+        <div id="appNotification" class="app-notification is-hidden" aria-hidden="true">
+            <div class="notification-card">
+                <button id="notificationCloseBtn" class="notification-close" type="button" onclick="window.hideRINANotification && window.hideRINANotification(event)">×</button>
+                <div class="notification-title" id="notificationTitle">Action needed</div>
+                <div class="notification-message" id="notificationMessage"></div>
+                <div class="notification-actions is-hidden" id="notificationActions">
+                    <button class="notification-cancel" id="notificationCancelBtn" type="button">Cancel</button>
+                    <button class="notification-confirm" id="notificationConfirmBtn" type="button">Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <aside id="inspectionPanel" class="inspection-panel is-hidden" aria-hidden="true">
+            <div class="inspection-header">
+                <div>
+                    <div class="inspection-kicker">Selected Element</div>
+                    <h3 id="inspectionTitle">No selection</h3>
+                </div>
+                <button id="inspectionCloseBtn" class="inspection-close" type="button">×</button>
+            </div>
+            <div id="inspectionMeta" class="inspection-meta"></div>
+            <div id="inspectionContent" class="inspection-content"></div>
+        </aside>
+
+        <div id="exportImageDialog" class="export-dialog is-hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="exportDialogTitle">
+            <div class="export-dialog-card">
+                <button id="exportDialogCloseBtn" class="export-dialog-close" type="button" aria-label="Close">×</button>
+                <div class="export-dialog-title" id="exportDialogTitle">Save visualization</div>
+                <div class="export-dialog-sub">Export the current 3D view as a PNG image.</div>
+                <label class="export-opt"><input type="checkbox" id="exportOptOverlay" checked> <span>Export overlay <small>attribute / SLA overlays (only if shown)</small></span></label>
+                <label class="export-opt"><input type="checkbox" id="exportOptTransparent"> <span>Transparent background <small>otherwise dark, as shown</small></span></label>
+                <div class="export-opt-row">
+                    <label for="exportOptQuality">Image quality</label>
+                    <select id="exportOptQuality" class="export-quality-select">
+                        <option value="1">1× — screen size</option>
+                        <option value="2" selected>2× — high (recommended)</option>
+                        <option value="4">4× — maximum</option>
+                    </select>
+                </div>
+                <div class="export-dialog-actions">
+                    <button class="mini-action" id="exportDialogCancelBtn" type="button">Cancel</button>
+                    <button class="mini-action mini-primary" id="exportDialogSaveBtn" type="button">Save PNG</button>
+                </div>
+            </div>
+        </div>
+        <div id="configSelectDialog" class="export-dialog is-hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="configSelectTitle">
+            <div class="export-dialog-card">
+                <button id="configSelectCloseBtn" class="export-dialog-close" type="button" aria-label="Close">×</button>
+                <div class="export-dialog-title" id="configSelectTitle">Select configurations</div>
+                <div class="export-dialog-sub" id="configSelectSub">Pick which configurations to include.</div>
+                <label class="export-opt config-select-all"><input type="checkbox" id="configSelectAll"> <span>Select all</span></label>
+                <div class="config-select-list" id="configSelectList"></div>
+                <div class="export-dialog-actions">
+                    <button class="mini-action" id="configSelectCancelBtn" type="button">Cancel</button>
+                    <button class="mini-action mini-primary" id="configSelectConfirmBtn" type="button">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script src="js/scene.js"></script>
+    <script src="js/ui-storage.js"></script>
+    <script src="js/profiles.js"></script>
+    <script src="js/visual-state.js"></script>
+    <script src="js/attribute-view.js"></script>
+    <script src="js/link-categories.js"></script>
+    <script src="js/bridge-split.js"></script>
+    <script src="js/topology-attributes.js"></script>
+    <script src="js/rendering.js"></script>
+    <script src="js/level-model.js"></script>
+    <script src="js/slicing.js"></script>
+    <script src="js/app-communication.js"></script>
+    <script src="js/interaction-inspection.js"></script>
+    <script src="js/bulk-edit.js"></script>
+    <script src="js/resource-inspector.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/tooltips.js"></script>
+    <script src="js/tour.js"></script>
+    <script src="js/tutorials.js"></script>
+    <script src="js/help-content.js"></script>
+    <script src="js/docs-viewer.js"></script>
+
+</body>
+</html>

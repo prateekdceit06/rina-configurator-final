@@ -1,0 +1,20 @@
+{
+  "name": "rina-level-model-visualizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RINA Recursive Level Model 3D visualizer. The app is a static, no-build site (open index.html). This package.json is DEV-ONLY: it provides the headless regression test harness. It introduces no bundler/framework and does not change how the app runs.",
+  "scripts": {
+    "test": "node tests/run.cjs",
+    "test:headed": "HEADLESS=0 node tests/run.cjs",
+    "check": "node --check js/*.js && node scripts/gen-user-guide.cjs --check",
+    "gen:guide": "node scripts/gen-user-guide.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prateekdceit06/rina-configurator-final.git"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright-core": "^1.60.0"
+  }
+}
